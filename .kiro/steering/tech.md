@@ -60,6 +60,17 @@
   `vp build`, `vp run check`, `vp run validate:locales`, and
   `vp run test:e2e:smoke`.
 
+## Toolchain pins
+
+- `vite-plus` pins the Vite core alias (`vite` →
+  `@voidzero-dev/vite-plus-core`), `vitest` and `@vitest/browser-playwright`
+  to exact versions. The catalog in `pnpm-workspace.yaml` must match them.
+- Dependabot bumps only `vite-plus`. When `vp run check:toolchain` fails, run
+  `vp migrate && vp install` and commit. Drop any `minimumReleaseAgeExclude`
+  that `vp migrate` adds, so the 24-hour quarantine stays in force.
+- The CI Playwright container tag follows `@playwright/test` in
+  `package.json`; keep that version exact.
+
 ## CI
 
 - CI runs the `vp run check` equivalent on pull requests.

@@ -50,6 +50,32 @@ jobs:
               - '.node-version'
               - '.github/workflows/e2e.yml'
 
+  playwright-version:
+    # The container jobs below run in Playwright's prebuilt image. Its tag
+    # must match @playwright/test in package.json, because Playwright's JS
+    # API looks for browser binaries at a version-specific path. Read the
+    # version here so the image follows package.json without a hand edit.
+    name: Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - name: Checkout package.json
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+      - id: read
+        name: Read @playwright/test version
+        run: |
+          VERSION=$(node -p "require('./package.json').devDependencies['@playwright/test']")
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error file=package.json::@playwright/test must be an exact version (got '$VERSION') so it can name the Playwright image"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
   e2e-smoke:
     # PR smoke: smoke.spec.ts only on Chromium desktop. Runs when relevant
     # paths change on a PR or push to main.
@@ -58,14 +84,14 @@ jobs:
     # which forces the linux/arm64 manifest — pulling it on x64 would
     # fail with "no matching manifest".
     runs-on: ubuntu-24.04-arm
-    needs: changes
+    needs: [changes, playwright-version]
     if: needs.changes.outputs.run_e2e == 'true'
     timeout-minutes: 20
     # Run inside Playwright's official prebuilt image so browsers AND all
     # system dependencies are baked in — bypasses `playwright install
     # --with-deps` that was hanging on GitHub-hosted runners' apt mirror.
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-resolute-arm64
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-resolute-arm64
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
@@ -114,10 +140,11 @@ jobs:
     # verification before a release or after a large refactor.
     # ARM64 hosted runner — same image-swap rationale as e2e-smoke.
     runs-on: ubuntu-24.04-arm
+    needs: playwright-version
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     timeout-minutes: 40
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-resolute-arm64
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-resolute-arm64
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7

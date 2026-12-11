@@ -12,7 +12,7 @@ export default defineConfig({
       ),
     },
     setupFiles: ["./tests/setup.ts"],
-    include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts", "scripts/**/*.test.ts"],
     exclude: ["src/**/*.browser.test.ts"],
     environment: "node",
     // JUnit XML is emitted alongside the default reporter in CI so that
