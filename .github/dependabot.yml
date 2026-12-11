@@ -12,25 +12,27 @@ updates:
       - "dependencies"
     commit-message:
       prefix: "deps"
+    # vite-plus pins its Vite core (the `vite` alias to
+    # @voidzero-dev/vite-plus-core), vitest and @vitest/browser-playwright to
+    # exact versions. These follow vite-plus through `vp migrate && vp install`;
+    # Dependabot cannot bump the `npm:` alias and would move them out of step.
+    # scripts/check-toolchain-pins.mjs fails CI when they drift.
+    ignore:
+      - dependency-name: "vite"
+      - dependency-name: "vitest"
+      - dependency-name: "@vitest/*"
     groups:
-      # @sveltejs/vite-plugin-svelte v7+ requires Vite 8; major bumps must land together.
+      # Vite majors now come through vite-plus + `vp migrate` (see ignore above), so
+      # this group only carries @sveltejs/vite-plugin-svelte majors. Check that a new
+      # major supports the Vite core that vite-plus pins before merging it.
       vite-svelte-toolchain:
         patterns:
-          - "vite"
           - "@sveltejs/vite-plugin-svelte"
         update-types:
           - "major"
       svelte:
         patterns:
           - "*svelte*"
-        update-types:
-          - "minor"
-          - "patch"
-      vite:
-        patterns:
-          - "vite"
-          - "vitest"
-          - "@vitest/*"
         update-types:
           - "minor"
           - "patch"
