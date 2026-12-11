@@ -32,6 +32,32 @@ jobs:
       - name: Run checks
         run: vp run check
 
+  playwright-version:
+    # The container jobs below run in Playwright's prebuilt image. Its tag
+    # must match @playwright/test in package.json, because Playwright's JS
+    # API looks for browser binaries at a version-specific path. Read the
+    # version here so the image follows package.json without a hand edit.
+    name: Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - name: Checkout package.json
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+      - id: read
+        name: Read @playwright/test version
+        run: |
+          VERSION=$(node -p "require('./package.json').devDependencies['@playwright/test']")
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error file=package.json::@playwright/test must be an exact version (got '$VERSION') so it can name the Playwright image"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
   browser-tests:
     name: Vitest Browser Mode
     # ARM64 hosted runner (GA on free tier for public repos, Aug 2025).
@@ -39,6 +65,7 @@ jobs:
     # which forces the linux/arm64 manifest — pulling it on x64 would
     # fail with "no matching manifest".
     runs-on: ubuntu-24.04-arm
+    needs: playwright-version
     timeout-minutes: 10
     # Run the job inside Playwright's official prebuilt image — browsers
     # AND all browser system dependencies are baked in at /ms-playwright.
@@ -47,14 +74,14 @@ jobs:
     # mirror.
     #
     # Tag breakdown:
-    #   v1.64.0    — must match @playwright/test in package.json; Playwright's
-    #                JS API looks for binaries at a version-specific path.
+    #   v<version> — @playwright/test from package.json, read by the
+    #                playwright-version job above.
     #   -resolute  — Ubuntu 26.04 LTS (Resolute Raccoon) base; newer glibc /
     #                fonts than `-noble` (24.04). Container OS does not need
     #                to match the runner host OS.
     #   -arm64     — explicit arch tag (pairs with the ARM64 runner above).
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-resolute-arm64
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-resolute-arm64
       # --ipc=host shares the runner's IPC namespace so Chromium's heavy
       # /dev/shm usage isn't capped by Docker's default 64 MB segment
       # (recommended by https://playwright.dev/docs/docker#recommended-docker-configuration;
