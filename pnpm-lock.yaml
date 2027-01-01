@@ -34,8 +34,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.2
       '@fontsource/source-sans-3':
-        specifier: ^5.3.1
-        version: 5.3.2
+        specifier: ^6.0.1
+        version: 6.0.1
       '@lucide/svelte':
         specifier: ^1.88.0
         version: 1.88.0(svelte@5.60.2)
@@ -406,8 +406,8 @@ packages:
   '@fontsource/source-code-pro@5.3.2':
     resolution: {integrity: sha512-pQX3lBJMQ+GXkMUy3zuRX5y4TUdeugcSqK6zsAJ3uEP2n54MArqx/S9f1y5JEzmfrm7kZWUQpQrfVWAoxr6ksA==}
 
-  '@fontsource/source-sans-3@5.3.2':
-    resolution: {integrity: sha512-outzgu8IAX3zQ/YI5IxjDQ1Ibg7ksY/2lsqF2IoLWcy7awDHm6SuPVJCoqpLak8RIQbWvzqJqcx0b9tY8PSQKg==}
+  '@fontsource/source-sans-3@6.0.1':
+    resolution: {integrity: sha512-JYDlnwS4eKy1WsbeoRCUgb9eVQF80rf/pGojEVNzzavxFklydgY7liFrEUWye1DhnYk6GYHQR3ysdwyuI9hZFQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2374,7 +2374,7 @@ snapshots:
 
   '@fontsource/source-code-pro@5.3.2': {}
 
-  '@fontsource/source-sans-3@5.3.2': {}
+  '@fontsource/source-sans-3@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 
